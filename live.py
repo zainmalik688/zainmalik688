@@ -1,11 +1,14 @@
-"""Draws live.svg from my real GitHub activity.
+"""Draws live.svg, radar.svg and terminal.svg from my real GitHub data.
 
 GitHub Actions runs this every 6 hours (see .github/workflows/snake.yml).
 It only reads public data plus the contribution counts GitHub already
-shows on my profile. Nothing is invented and nothing private is shown.
+shows on my profile. Private projects appear only if I list them in
+projects.txt myself. Nothing is invented.
 """
 import json
+import math
 import os
+import re
 import sys
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -14,6 +17,7 @@ from html import escape
 USER = os.environ.get("GH_USER", "zainmalik688")
 TOKEN = os.environ.get("GH_TOKEN", "")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "live.svg"
+HERE = os.path.dirname(os.path.abspath(__file__))  # projects.txt and terminal.svg live here
 PKT = timezone(timedelta(hours=5))  # Pakistan time, no daylight saving
 
 SANS = "'Segoe UI', Inter, Helvetica, Arial, sans-serif"
@@ -88,6 +92,123 @@ def get_activity(limit=4):
         if len(items) == limit:
             break
     return items
+
+
+# ------------------------------------------------------------------ projects
+def get_repos():
+    """My own public repos, newest activity first (no forks, no archived, no profile repo)."""
+    repos = api(f"https://api.github.com/users/{USER}/repos?type=owner&sort=pushed&per_page=100")
+    return [r for r in repos if not r["fork"] and not r["archived"] and r["name"].lower() != USER.lower()]
+
+
+def read_projects_txt():
+    """Lines of: name shown | what it does | tools | repo name (empty = private)."""
+    rows = []
+    path = os.path.join(HERE, "projects.txt")
+    if not os.path.exists(path):
+        return rows
+    with open(path, encoding="utf-8-sig", errors="replace") as f:  # works even if Notepad adds a BOM
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = [x.strip() for x in line.split("|")] + ["", "", "", ""]
+            rows.append({"name": parts[0], "line": parts[1], "tech": parts[2], "repo": parts[3]})
+    return rows
+
+
+def build_projects(repos, listed):
+    """Private projects from projects.txt first, then every public repo by latest activity."""
+    by_repo = {p["repo"].lower(): p for p in listed if p["repo"]}
+    projects = [dict(p, private=True, folder=p["name"].replace(" ", "-")) for p in listed if not p["repo"]]
+    for r in repos:
+        mine = by_repo.get(r["name"].lower(), {})
+        tech = " · ".join([x for x in [r["language"]] + r.get("topics", [])[:4] if x])
+        folder = r["name"].lower() if r["name"].isupper() else r["name"]
+        projects.append({
+            "name": mine.get("name") or r["name"].replace("-", " ").replace("_", " "),
+            "line": mine.get("line") or r["description"] or "No description yet",
+            "tech": mine.get("tech") or tech,
+            "private": False, "folder": folder,
+        })
+    return projects
+
+
+def cut(text, n):
+    return text if len(text) <= n else text[: n - 1] + "…"
+
+
+def radar_svg(projects, limit=6):
+    W, H = 1000, 440
+    cx, cy, R, dur = 230, 220, 175, 4.0
+    colours = ["#5FD891", "#F4BF5C", "#36BCF7", "#C084FC", "#fb9b67", "#ff7b9c"]
+    dists = [0.70, 0.55, 0.78, 0.45, 0.62, 0.38]
+    shown = projects[:limit]
+    n = max(1, len(shown))
+    step = 72 if n == 1 else min(72, 288 / (n - 1))
+    big = step >= 64
+    rings = "".join(f'<circle cx="{cx}" cy="{cy}" r="{R * k / 4:.0f}" fill="none" stroke="#1f3b2c" stroke-width="1.5"/>' for k in (1, 2, 3, 4))
+    cross = (f'<line x1="{cx - R}" y1="{cy}" x2="{cx + R}" y2="{cy}" stroke="#1f3b2c"/>'
+             f'<line x1="{cx}" y1="{cy - R}" x2="{cx}" y2="{cy + R}" stroke="#1f3b2c"/>')
+    tx, ty = cx - R * math.sin(math.radians(50)), cy - R * math.cos(math.radians(50))
+    sweep = (f'<g><animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="{dur}s" repeatCount="indefinite"/>'
+             f'<path d="M{cx},{cy} L{cx},{cy - R} A{R},{R} 0 0,0 {tx:.1f},{ty:.1f} Z" fill="#5FD891" fill-opacity="0.22"/>'
+             f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - R}" stroke="#5FD891" stroke-width="2.5"/></g>')
+    blips, legend = [], []
+    for i, p in enumerate(shown):
+        col, ang, dist = colours[i % 6], (40 + i * 360 / n) % 360, dists[i % 6]
+        bx, by = cx + R * dist * math.sin(math.radians(ang)), cy - R * dist * math.cos(math.radians(ang))
+        begin = dur * ang / 360
+        anim = (f'<animate attributeName="opacity" values="1;0.25;0.25" keyTimes="0;0.7;1" dur="{dur}s" '
+                f'begin="{begin:.2f}s" repeatCount="indefinite"/>')
+        anchor = "start" if bx >= cx else "end"
+        lx = bx + 14 if anchor == "start" else bx - 14
+        name = escape(cut(p["name"], 18))
+        blips.append(f'<g opacity="0.25">{anim}<circle cx="{bx:.1f}" cy="{by:.1f}" r="7" fill="{col}"/>'
+                     f'<text x="{lx:.1f}" y="{by + 5:.1f}" fill="{col}" font-size="15" font-weight="700" text-anchor="{anchor}">{name}</text></g>')
+        y = 94 + i * step
+        lock = '<tspan fill="#5a6270" font-size="12" font-weight="400" dx="8">private</tspan>' if p["private"] else ""
+        sizes = (21, 15, 12, 23, 42) if big else (18, 14, 11, 20, 36)
+        legend.append(f'<g opacity="0.35">{anim}<circle cx="490" cy="{y - 6:.0f}" r="8" fill="{col}"/>'
+                      f'<text x="512" y="{y:.0f}" fill="#e6edf3" font-size="{sizes[0]}" font-weight="700">{name}{lock}</text>'
+                      f'<text x="512" y="{y + sizes[3]:.0f}" fill="#a9b6c9" font-size="{sizes[1]}">{escape(cut(p["line"], 58))}</text>'
+                      f'<text x="512" y="{y + sizes[4]:.0f}" fill="#5a6270" font-size="{sizes[2]}" font-family="{MONO}">{escape(cut(p["tech"], 70))}</text></g>')
+    found = f"{len(projects)} found" + (f", showing {len(shown)}" if len(projects) > len(shown) else "")
+    if not shown:
+        legend.append('<text x="476" y="100" fill="#8b98ad" font-size="15">No projects yet.</text>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{SANS}">
+<title>Project radar for {USER}</title>
+<defs><clipPath id="frame"><rect width="{W}" height="{H}" rx="22"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<rect width="{W}" height="{H}" fill="#06090d"/>
+<circle cx="{cx}" cy="{cy}" r="{R}" fill="#07130e"/>
+{rings}{cross}{sweep}
+{''.join(blips)}
+<circle cx="{cx}" cy="{cy}" r="5" fill="#5FD891"/>
+<text x="476" y="52" font-size="15" font-family="{MONO}"><tspan fill="#5FD891">$ radar --scan ./projects</tspan><tspan fill="#5a6270" dx="10"># {found}</tspan></text>
+{''.join(legend)}
+</g>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="21" fill="none" stroke="#30363d" stroke-width="2"/>
+</svg>
+"""
+
+
+def terminal_svg(projects):
+    """Same terminal card, with the `ls projects/` line filled from my real projects."""
+    path = os.path.join(HERE, "terminal.svg")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        svg = f.read()
+    names, line = [p["folder"] + "/" for p in projects], ""
+    for i, name in enumerate(names):
+        more = f"  +{len(names) - i} more"
+        if len(line) + len(name) + 2 > 100 - len(more):
+            line += more
+            break
+        line += ("  " if line else "") + name
+    return re.sub(r'(<g clip-path="url\(#c5\)">.*?<tspan fill="#a9b6c9">)(.*?)(</tspan>)',
+                  lambda m: m.group(1) + escape(line) + m.group(3), svg, count=1)
 
 
 # ------------------------------------------------------------------ maths
@@ -200,12 +321,21 @@ def render(days, activity, now):
 """
 
 
-def main():
-    svg = render(get_days(), get_activity(), datetime.now(timezone.utc))
-    os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+def write(name, svg):
+    path = os.path.join(os.path.dirname(OUT) or ".", name)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
-    print("wrote", OUT)
+    print("wrote", path)
+
+
+def main():
+    os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
+    write(os.path.basename(OUT), render(get_days(), get_activity(), datetime.now(timezone.utc)))
+    projects = build_projects(get_repos(), read_projects_txt())
+    write("radar.svg", radar_svg(projects))
+    terminal = terminal_svg(projects)
+    if terminal:
+        write("terminal.svg", terminal)
 
 
 if __name__ == "__main__":

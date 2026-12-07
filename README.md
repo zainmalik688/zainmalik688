@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="hero.svg" width="100%" alt="Muhammad Zain Ul Abidin - I teach machines to hear, see and find their way" />
+  <img src="hero.svg?v=2" width="100%" alt="Muhammad Zain Ul Abidin - I teach machines to hear, see and find their way" />
 </p>
 
 <p align="center">
@@ -12,19 +12,18 @@
 <br/>
 
 <p align="center">
-  <img src="terminal.svg" width="88%" alt="Terminal: whoami, focus, projects and motto" />
+  <img src="https://raw.githubusercontent.com/zainmalik688/zainmalik688/output/terminal.svg" width="88%" alt="Terminal: whoami, focus, projects and motto" />
 </p>
 
 <h2 align="center"><img src="icon-radar.svg" height="26" align="absmiddle" alt="" />&nbsp; Project radar</h2>
 
 <p align="center">
-  <img src="radar.svg" width="92%" alt="Radar sweeping over KinSense, HireMind AI, Swarm PSO, CV Lab and Tax RAG" />
+  <img src="https://raw.githubusercontent.com/zainmalik688/zainmalik688/output/radar.svg" width="92%" alt="Radar of my projects, updated automatically from my GitHub repos" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/zainmalik688/HireMind-AI"><img src="https://img.shields.io/badge/HireMind_AI-open_repo-36BCF7?style=for-the-badge&logo=github&logoColor=white" alt="Open HireMind AI" /></a>
-  <a href="https://github.com/zainmalik688/swarm-pathplanning-075"><img src="https://img.shields.io/badge/Swarm_PSO-open_repo-C084FC?style=for-the-badge&logo=github&logoColor=white" alt="Open Swarm PSO" /></a>
-  <a href="https://github.com/zainmalik688/COMPUTER-VISION"><img src="https://img.shields.io/badge/CV_Lab-open_repo-fb9b67?style=for-the-badge&logo=github&logoColor=white" alt="Open CV Lab" /></a>
+  <a href="https://github.com/zainmalik688?tab=repositories"><img src="https://img.shields.io/badge/See_all_my_projects-open_repositories-36BCF7?style=for-the-badge&logo=github&logoColor=white" alt="See all my projects" /></a>
+  <br/><sub>The radar and the terminal above update by themselves when I make a new public repo.</sub>
 </p>
 
 <p align="center"><img src="icon-shield.svg" height="16" align="absmiddle" alt="" /> <sub><b>KinSense</b> is my final year project. It's in active development with 800+ automated backend tests.</sub></p>

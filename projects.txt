@@ -1,0 +1,15 @@
+# My projects for the radar and the terminal card.
+#
+# Public repos are added BY THEMSELVES. You do not need to write them here.
+# Write a line here only to:
+#   1. show a PRIVATE project (leave the last part empty), or
+#   2. give a public repo a nicer name or description (put its repo name last).
+#
+# One project per line, 4 parts split by  |
+#   name shown | what it does | tools | GitHub repo name
+#
+KinSense | Safety alerts from audio distress + familiar places | FastAPI · React Native · PostgreSQL · CNN · DBSCAN |
+Tax RAG | RAG assistant for Pakistan income tax, in progress | Python · Retrieval-Augmented Generation · LLM |
+HireMind AI | Resume analyzer, ATS score and interview coach | FastAPI · Streamlit · Google GenAI | HireMind-AI
+Swarm PSO | Obstacle-free paths, 0 collisions, +0.5% vs optimum | Python · NumPy · Particle Swarm | swarm-pathplanning-075
+CV Lab | ORB feature detection and matching with OpenCV | Python · OpenCV | COMPUTER-VISION
