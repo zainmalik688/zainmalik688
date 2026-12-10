@@ -32,7 +32,7 @@
 <h2 align="center"><img src="icon-chip.svg" height="26" align="absmiddle" alt="" />&nbsp; Training log</h2>
 
 <p align="center">
-  <img src="training.svg" width="92%" alt="model.fit(skills): Python, ML, Deep Learning, Computer Vision, FastAPI, React Native, Docker" />
+  <img src="https://raw.githubusercontent.com/zainmalik688/zainmalik688/output/training.svg" width="92%" alt="model.fit(skills): skills found automatically in my own code" />
 </p>
 
 <p align="center">
@@ -49,24 +49,13 @@
 <h2 align="center"><img src="icon-chart.svg" height="26" align="absmiddle" alt="" />&nbsp; GitHub in numbers</h2>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=zainmalik688&show_icons=true&hide_border=true&count_private=true&rank_icon=github&bg_color=0a0e15&title_color=fb9b67&icon_color=cc4071&text_color=c9d1d9&ring_color=fb9b67" height="170" alt="GitHub stats" />
-  <img src="https://streak-stats.demolab.com/?user=zainmalik688&hide_border=true&background=0a0e15&ring=fb9b67&fire=cc4071&currStreakNum=fcfdbf&sideNums=fb9b67&currStreakLabel=fb9b67&sideLabels=c9d1d9&dates=8b98ad&stroke=30363d" height="170" alt="Streak" />
+  <img src="https://raw.githubusercontent.com/zainmalik688/zainmalik688/output/stats.svg" width="92%" alt="GitHub stats: total contributions, current streak, longest streak and this year's totals" />
 </p>
 
-<h2 align="center"><img src="icon-code.svg" height="26" align="absmiddle" alt="" />&nbsp; 7 languages I speak (to computers)</h2>
+<h2 align="center"><img src="icon-code.svg" height="26" align="absmiddle" alt="" />&nbsp; Languages I speak (to computers)</h2>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/SQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL" />
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=zainmalik688&layout=donut&hide_border=true&langs_count=8&bg_color=0a0e15&title_color=fb9b67&text_color=c9d1d9&custom_title=Most%20used%20in%20my%20public%20repos" height="190" alt="Most used languages in public repos" />
+  <img src="https://raw.githubusercontent.com/zainmalik688/zainmalik688/output/languages.svg" width="92%" alt="Languages in my code, counted automatically from my repos" />
 </p>
 
 <h2 align="center"><img src="icon-grid.svg" height="26" align="absmiddle" alt="" />&nbsp; The snake eats my commits</h2>

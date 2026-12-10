@@ -1,21 +1,30 @@
-"""Draws live.svg, radar.svg and terminal.svg from my real GitHub data.
+"""Draws every live card on my profile from my real GitHub data.
 
-GitHub Actions runs this every 6 hours (see .github/workflows/snake.yml).
-It only reads public data plus the contribution counts GitHub already
-shows on my profile. Private projects appear only if I list them in
+GitHub Actions runs this every 6 hours (see .github/workflows/snake.yml):
+  live.svg       daily activity            stats.svg     totals + streak
+  radar.svg      my public projects        terminal.svg  `ls projects/` line
+  languages.svg  languages in my code      training.svg  skills found in my code
+
+Privacy: with the optional PROFILE_TOKEN secret, private repos are scanned,
+but only totals are drawn (language bytes, skill counts). Private repo names
+never appear; private projects show on the radar only if I list them in
 projects.txt myself. Nothing is invented.
 """
+import base64
 import json
 import math
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 
 USER = os.environ.get("GH_USER", "zainmalik688")
 TOKEN = os.environ.get("GH_TOKEN", "")
+PRIVATE_TOKEN = os.environ.get("PROFILE_TOKEN", "")  # optional, read-only, lets me count private repos
+GQL = "https://api.github.com/graphql"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "live.svg"
 HERE = os.path.dirname(os.path.abspath(__file__))  # projects.txt and terminal.svg live here
 PKT = timezone(timedelta(hours=5))  # Pakistan time, no daylight saving
@@ -27,26 +36,54 @@ UP, DOWN, SAME = "#5FD891", "#ec6a5c", "#8b98ad"
 
 
 # ------------------------------------------------------------------ data
-def api(url, body=None):
+def api(url, body=None, token=None):
+    token = TOKEN if token is None else token
     headers = {"User-Agent": "profile-live-card", "Accept": "application/vnd.github+json"}
-    if TOKEN:
-        headers["Authorization"] = f"Bearer {TOKEN}"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
 
-def get_days():
-    """Daily contribution counts for the last year, oldest first."""
-    query = ("query($u:String!){user(login:$u){contributionsCollection{contributionCalendar"
-             "{weeks{contributionDays{date contributionCount}}}}}}")
-    d = api("https://api.github.com/graphql", {"query": query, "variables": {"u": USER}})
-    if d.get("errors") or not d.get("data", {}).get("user"):
-        raise SystemExit(f"GitHub did not return the calendar: {d.get('errors')}")
-    weeks = d["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
-    days = [(day["date"], day["contributionCount"]) for w in weeks for day in w["contributionDays"]]
-    return sorted(days)
+def gql(query):
+    d = api(GQL, {"query": query, "variables": {"u": USER}})
+    if d.get("errors") or not (d.get("data") or {}).get("user"):
+        raise SystemExit(f"GitHub GraphQL error: {d.get('errors')}")
+    return d["data"]["user"]
+
+
+def get_history():
+    """Every day since I joined GitHub, plus this year's totals and my stars."""
+    user = gql("query($u:String!){user(login:$u){createdAt followers{totalCount} "
+               "repositories(ownerAffiliations:OWNER,isFork:false,first:100){totalCount nodes{stargazerCount}}}}")
+    now = datetime.now(timezone.utc)
+    years = range(int(user["createdAt"][:4]), now.year + 1)
+    parts = []
+    for y in years:  # GitHub gives at most one year per request, so ask once per year
+        end = f"{y}-12-31T23:59:59Z" if y < now.year else now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        parts.append(f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{end}")'
+                     "{totalCommitContributions totalPullRequestContributions totalIssueContributions "
+                     "contributionCalendar{weeks{contributionDays{date contributionCount}}}}")
+    data = gql("query($u:String!){user(login:$u){" + " ".join(parts) + "}}")
+    days = {}
+    for y in years:
+        for w in data[f"y{y}"]["contributionCalendar"]["weeks"]:
+            for d in w["contributionDays"]:
+                if d["date"].startswith(str(y)) and d["date"] <= now.date().isoformat():
+                    days[d["date"]] = d["contributionCount"]
+    this = data[f"y{now.year}"]
+    return {
+        "days": sorted(days.items()),
+        "since": date.fromisoformat(user["createdAt"][:10]),
+        "commits": this["totalCommitContributions"],
+        "prs": this["totalPullRequestContributions"],
+        "issues": this["totalIssueContributions"],
+        "stars": sum(n["stargazerCount"] for n in user["repositories"]["nodes"]),
+        "repos": user["repositories"]["totalCount"],
+        "followers": user["followers"]["totalCount"],
+    }
 
 
 def describe(e):
@@ -211,6 +248,228 @@ def terminal_svg(projects):
                   lambda m: m.group(1) + escape(line) + m.group(3), svg, count=1)
 
 
+# ------------------------------------------------------------------ stats + streak
+def streaks(days):
+    """(current, start, end) and (longest, start, end). Today with 0 doesn't break the streak yet."""
+    runs, start = [], None
+    for i, (d, c) in enumerate(days):
+        if c and start is None:
+            start = i
+        if not c and start is not None:
+            runs.append((i - start, days[start][0], days[i - 1][0]))
+            start = None
+    if start is not None:
+        runs.append((len(days) - start, days[start][0], days[-1][0]))
+    longest = max(runs, default=(0, None, None))
+    last = runs[-1] if runs else (0, None, None)
+    yesterday = days[-2][0] if len(days) > 1 else None
+    current = last if last[2] in (days[-1][0], yesterday) else (0, None, None)
+    return current, longest
+
+
+def nice(day):
+    return date.fromisoformat(day).strftime("%d %b %Y").lstrip("0") if day else ""
+
+
+def stats_svg(h, now):
+    current, longest = streaks(h["days"])
+    total = sum(c for _, c in h["days"])
+    since = h["since"].strftime("%b %Y")
+
+    def big(x, label, value, note, colour):
+        return (f'<g transform="translate({x} 66)"><rect width="222" height="112" rx="12" fill="#111723" stroke="#222a38"/>'
+                f'<text x="16" y="26" font-family="{MONO}" font-size="12" fill="#8b98ad">{escape(label)}</text>'
+                f'<text x="16" y="70" font-size="36" font-weight="700" fill="{colour}">{value}</text>'
+                f'<text x="16" y="96" font-size="12" fill="#8b98ad">{escape(note)}</text></g>')
+
+    cur_note = f"{nice(current[1])} – {nice(current[2])}" if current[0] else "starts with my next contribution"
+    small = [("commits", h["commits"]), ("pull requests", h["prs"]), ("issues", h["issues"]),
+             ("stars earned", h["stars"]), ("public repos", h["repos"])]
+    rows = "".join(f'<text x="756" y="{106 + i * 16}" font-size="12" fill="#8b98ad">{escape(k)}</text>'
+                   f'<text x="954" y="{106 + i * 16}" text-anchor="end" font-family="{MONO}" font-size="12" fill="#e6edf3">{v}</text>'
+                   for i, (k, v) in enumerate(small))
+    W, H = 1000, 210
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{SANS}">
+<title>GitHub stats and streak for {USER}</title>
+<defs><clipPath id="frame"><rect width="{W}" height="{H}" rx="22"/></clipPath></defs>
+<g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="#0a0e15"/>
+<text x="30" y="42" font-family="{MONO}" font-size="16" fill="#5FD891">$ git stats --all-time</text>
+<text x="970" y="42" text-anchor="end" font-family="{MONO}" font-size="12" fill="#8b98ad">synced {escape(now.astimezone(PKT).strftime("%d %b %Y, %H:%M PKT").lstrip("0"))}</text>
+{big(30, "total contributions", total, f"since {since}", "#e6edf3")}
+{big(266, "current streak", f"{current[0]} days", cur_note, "#fb9b67")}
+{big(502, "longest streak", f"{longest[0]} days", f"{nice(longest[1])} – {nice(longest[2])}" if longest[0] else "", "#e6edf3")}
+<rect x="738" y="66" width="232" height="112" rx="12" fill="#111723" stroke="#222a38"/>
+<text x="756" y="86" font-family="{MONO}" font-size="12" fill="#8b98ad">this year</text>
+{rows}
+</g>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="21" fill="none" stroke="#30363d" stroke-width="2"/>
+</svg>
+"""
+
+
+# ------------------------------------------------------------------ my code: languages + skills
+LANG_COLOURS = {
+    "Python": "#3572A5", "Jupyter Notebook": "#DA5B0B", "TypeScript": "#3178C6", "JavaScript": "#F1E05A",
+    "HTML": "#E34C26", "CSS": "#663399", "Java": "#B07219", "Kotlin": "#A97BFF", "Shell": "#89E051",
+    "PowerShell": "#012456", "Dockerfile": "#384D54", "C++": "#F34B7D", "C": "#555555", "C#": "#178600",
+    "Go": "#00ADD8", "Dart": "#00B4AB", "PLpgSQL": "#336790", "TSQL": "#E38C00", "SQL": "#E38C00", "R": "#198CE7",
+}
+SKILLS = [  # name, colour, words I look for in imports and dependency files
+    ("Machine Learning", "#7C9CFF", ["sklearn", "scikit-learn", "xgboost", "lightgbm", "catboost"]),
+    ("Deep Learning", "#C084FC", ["tensorflow", "torch", "keras", "pytorch"]),
+    ("Computer Vision", "#fb9b67", ["cv2", "opencv-python", "opencv-python-headless", "ultralytics", "torchvision", "mediapipe", "skimage"]),
+    ("LLMs + RAG", "#F4BF5C", ["langchain", "llama_index", "llama-index", "openai", "anthropic", "google-genai",
+                               "google.genai", "google-generativeai", "google.generativeai", "transformers",
+                               "sentence_transformers", "sentence-transformers", "chromadb", "faiss", "faiss-cpu", "pinecone"]),
+    ("FastAPI + PostgreSQL", "#5FD891", ["fastapi", "psycopg", "psycopg2", "psycopg2-binary", "asyncpg", "sqlalchemy", "sqlmodel"]),
+    ("React Native", "#61DAFB", ["react-native", "expo"]),
+]
+SKIP_DIRS = ("node_modules/", "venv/", ".venv/", "env/", "site-packages/", "dist/", "build/", "__pycache__/")
+MANIFESTS = ("pyproject.toml", "setup.py", "package.json", "environment.yml", "pipfile")
+
+
+def my_repos():
+    """Every repo I own: private too when PROFILE_TOKEN works, otherwise public only."""
+    if PRIVATE_TOKEN:
+        try:
+            repos = api("https://api.github.com/user/repos?affiliation=owner&visibility=all&per_page=100", token=PRIVATE_TOKEN)
+            return [r for r in repos if not r["fork"] and r["name"].lower() != USER.lower()], PRIVATE_TOKEN, True
+        except urllib.error.HTTPError as e:
+            print(f"PROFILE_TOKEN did not work (HTTP {e.code}), so only public repos are counted")
+    return get_repos(), TOKEN, False
+
+
+def scan(repo, token):
+    """Languages (bytes) and the words found in its imports and dependency files."""
+    langs = api(repo["languages_url"], token=token) or {}
+    try:
+        tree = api(f"{repo['url']}/git/trees/{repo['default_branch']}?recursive=1", token=token).get("tree", [])
+    except urllib.error.HTTPError:  # empty repo
+        return langs, set(), False
+    files = [t for t in tree if t["type"] == "blob" and not any(f"/{d}" in "/" + t["path"] for d in SKIP_DIRS)]
+    base = lambda t: t["path"].rsplit("/", 1)[-1].lower()
+    docker = any(base(t).startswith(("dockerfile", "docker-compose", "compose.y")) for t in files)
+    wanted = [t for t in files if base(t) in MANIFESTS or (base(t).startswith("requirements") and base(t).endswith(".txt"))][:8]
+    code = sorted((t for t in files if t["path"].endswith((".py", ".ipynb")) and t.get("size", 0) < 1_500_000),
+                  key=lambda t: t.get("size", 0))[:25]
+    words = set()
+    for t in wanted + code:
+        try:
+            blob = api(f"{repo['url']}/git/blobs/{t['sha']}", token=token)
+        except urllib.error.HTTPError:
+            continue  # skip a file GitHub won't give us instead of stopping everything
+        text = base64.b64decode(blob.get("content", "")).decode("utf-8", "ignore").lower()
+        if t in code:  # .py and notebook imports
+            words |= set(re.findall(r'(?:^|")\s*(?:from|import)\s+([\w.]+)', text, re.M))
+        elif base(t) == "package.json":  # dependency names are the JSON keys
+            words |= set(re.findall(r'"([\w@/.-]+)"\s*:', text))
+        else:  # requirements.txt, pyproject.toml...: package name at the start of a line or in quotes
+            words |= set(re.findall(r'^\s*"?([\w.-]+)', text, re.M))
+    words |= {w.split(".")[0] for w in words}
+    return langs, words, docker
+
+
+def my_code():
+    repos, token, private = my_repos()
+    langs, skills, created = {}, {}, []
+    for r in repos:
+        rl, words, docker = scan(r, token)
+        for k, v in rl.items():
+            langs[k] = langs.get(k, 0) + v
+        found = set()
+        if "Python" in rl or "Jupyter Notebook" in rl:
+            found.add("Python")
+        found |= {name for name, _, keys in SKILLS if words & set(keys)}
+        if {"HTML", "CSS", "JavaScript"} & set(rl):
+            found.add("Web (HTML/CSS/JS)")
+        if docker or "Dockerfile" in rl:
+            found.add("Docker")
+        for f in found:
+            skills[f] = skills.get(f, 0) + 1
+        created.append(r["created_at"][:10])
+    return {"langs": langs, "skills": skills, "count": len(repos), "private": private, "created": sorted(created)}
+
+
+def frame_svg(W, H, title, inner):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{SANS}">
+<title>{escape(title)}</title>
+<defs><clipPath id="frame"><rect width="{W}" height="{H}" rx="22"/></clipPath></defs>
+<g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="#0a0e15"/>
+{inner}
+</g>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="21" fill="none" stroke="#30363d" stroke-width="2"/>
+</svg>
+"""
+
+
+def languages_svg(code):
+    total = sum(code["langs"].values()) or 1
+    ranked = sorted(code["langs"].items(), key=lambda kv: -kv[1])
+    top, rest = ranked[:11], sum(v for _, v in ranked[11:])
+    if rest:
+        top.append(("Other", rest))
+    scope = "public + private" if code["private"] else "public"
+    bar, x = [], 30.0
+    for name, v in top:
+        w = 940 * v / total
+        bar.append(f'<rect x="{x:.1f}" y="72" width="{max(w, 1.5):.1f}" height="14" fill="{LANG_COLOURS.get(name, "#8b98ad")}"/>')
+        x += w
+    legend = []
+    for i, (name, v) in enumerate(top):
+        lx, ly = 30 + (i % 4) * 238, 124 + (i // 4) * 30
+        legend.append(f'<circle cx="{lx + 6}" cy="{ly - 5}" r="6" fill="{LANG_COLOURS.get(name, "#8b98ad")}"/>'
+                      f'<text x="{lx + 20}" y="{ly}" font-size="14" fill="#e6edf3">{escape(name)}'
+                      f'<tspan fill="#8b98ad" font-family="{MONO}" font-size="12" dx="8">{100 * v / total:.1f}%</tspan></text>')
+    H = 124 + ((len(top) - 1) // 4) * 30 + 34 if top else 150
+    inner = f"""<text x="30" y="44" font-size="16" font-family="{MONO}"><tspan fill="#5FD891">$ cloc ~/projects</tspan><tspan fill="#5a6270" dx="10"># {len(code["langs"])} languages in {code["count"]} repos ({scope}), by size of code</tspan></text>
+<clipPath id="bar"><rect x="30" y="72" width="940" height="14" rx="7"/></clipPath>
+<g clip-path="url(#bar)"><rect x="30" y="72" width="940" height="14" fill="#1b2230"/>{''.join(bar)}</g>
+{''.join(legend) or '<text x="30" y="124" fill="#8b98ad" font-size="14">No code found yet.</text>'}"""
+    return frame_svg(1000, H, f"Languages in {USER}'s code", inner)
+
+
+def training_svg(code, now):
+    rows_data = sorted(code["skills"].items(), key=lambda kv: -kv[1])[:8]
+    colours = {name: col for name, col, _ in SKILLS}
+    colours.update({"Python": "#36BCF7", "Docker": "#2496ED", "Web (HTML/CSS/JS)": "#E34C26"})
+    n, bar_x, bar_w = max(1, code["count"]), 350, 230
+    rows = []
+    for i, (name, count) in enumerate(rows_data):
+        y, b = 104 + i * 40, 0.6 + i * 0.3
+        col = colours.get(name, "#8b98ad")
+        word = "strong" if count >= 5 else "solid" if count >= 3 else "growing" if count == 2 else "learning"
+        rows.append(f"""<text x="32" y="{y}" fill="#5a6270">epoch {i + 1}/{len(rows_data)}</text>
+<text x="130" y="{y}" fill="#e6edf3">{escape(name)}</text>
+<rect x="{bar_x}" y="{y - 14}" width="{bar_w}" height="16" rx="8" fill="#1b2230"/>
+<rect x="{bar_x}" y="{y - 14}" width="0" height="16" rx="8" fill="{col}"><animate attributeName="width" from="0" to="{max(16, bar_w * count / n):.0f}" dur="1s" begin="{b:.2f}s" fill="freeze"/></rect>
+<text x="{bar_x + bar_w + 16}" y="{y}" fill="{col}">{word}<tspan fill="#5a6270" font-size="13" dx="8">{count} repo{'s' if count != 1 else ''}</tspan></text>""")
+    if not rows:
+        rows.append('<text x="32" y="104" fill="#8b98ad">No skills detected yet.</text>')
+    H = max(330, 104 + len(rows_data) * 40 + 40)
+    # projects built over time (real "improvement" curve)
+    gx, gy, gw, gh = 805, 90, 160, H - 190
+    first = date.fromisoformat(code["created"][0]) if code["created"] else now.date()
+    span = max(1, (now.date() - first).days)
+    pts = [f"{gx},{gy + gh}"]
+    for i, c in enumerate(code["created"]):
+        x = gx + gw * (date.fromisoformat(c) - first).days / span
+        pts += [f"{x:.1f},{gy + gh - gh * i / n:.1f}", f"{x:.1f},{gy + gh - gh * (i + 1) / n:.1f}"]
+    pts.append(f"{gx + gw},{gy}")
+    scope = "public + private" if code["private"] else "public"
+    inner = f"""<g font-family="{MONO}" font-size="17">
+<text x="32" y="50" fill="#C084FC">&gt;&gt;&gt; <tspan fill="#e6edf3">model.fit(</tspan><tspan fill="#fb9b67">skills</tspan><tspan fill="#e6edf3">, epochs=</tspan><tspan fill="#5FD891">{code["count"]}</tspan><tspan fill="#e6edf3">)</tspan></text>
+{''.join(rows)}
+<text x="32" y="{H - 24}" fill="#5FD891" font-size="14">✓ found in my own code · {code["count"]} repos scanned ({scope})</text>
+</g>
+<rect x="{gx - 20}" y="{gy - 40}" width="{gw + 40}" height="{gh + 80}" rx="14" fill="#0f1622" stroke="#30363d"/>
+<text x="{gx}" y="{gy - 12}" fill="#a9b6c9" font-size="14" font-family="{MONO}">projects built ↑</text>
+<line x1="{gx}" y1="{gy + gh}" x2="{gx + gw}" y2="{gy + gh}" stroke="#30363d"/><line x1="{gx}" y1="{gy}" x2="{gx}" y2="{gy + gh}" stroke="#30363d"/>
+<path d="M{' L'.join(pts)}" fill="none" stroke="#C084FC" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1200" stroke-dashoffset="1200"><animate attributeName="stroke-dashoffset" from="1200" to="0" dur="3s" begin="0.5s" fill="freeze"/></path>
+<text x="{gx}" y="{gy + gh + 24}" fill="#5a6270" font-size="12" font-family="{MONO}">{first.strftime("%b %Y")}</text>
+<text x="{gx + gw}" y="{gy + gh + 24}" text-anchor="end" fill="#5a6270" font-size="12" font-family="{MONO}">now · {code["count"]}</text>"""
+    return frame_svg(1000, H, f"Skills found in {USER}'s code", inner)
+
+
 # ------------------------------------------------------------------ maths
 def stats(days):
     counts = [c for _, c in days]
@@ -330,12 +589,18 @@ def write(name, svg):
 
 def main():
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
-    write(os.path.basename(OUT), render(get_days(), get_activity(), datetime.now(timezone.utc)))
+    now = datetime.now(timezone.utc)
+    history = get_history()
+    write(os.path.basename(OUT), render(history["days"], get_activity(), now))
+    write("stats.svg", stats_svg(history, now))
     projects = build_projects(get_repos(), read_projects_txt())
     write("radar.svg", radar_svg(projects))
     terminal = terminal_svg(projects)
     if terminal:
         write("terminal.svg", terminal)
+    code = my_code()
+    write("languages.svg", languages_svg(code))
+    write("training.svg", training_svg(code, now))
 
 
 if __name__ == "__main__":
