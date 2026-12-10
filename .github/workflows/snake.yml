@@ -17,11 +17,12 @@ jobs:
       - uses: actions/checkout@v4
 
       # runs before the snake: the snake tool makes files as root
-      - name: Draw live activity card
+      - name: Draw live cards
         run: python3 live.py dist/live.svg
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
 
       - uses: Platane/snk@v3
         with:
