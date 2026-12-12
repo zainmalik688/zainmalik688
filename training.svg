@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 344" width="1000" height="344" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+<title>Skills found in zainmalik688&#x27;s code</title>
+<defs><clipPath id="frame"><rect width="1000" height="344" rx="22"/></clipPath></defs>
+<g clip-path="url(#frame)"><rect width="1000" height="344" fill="#0a0e15"/>
+<g font-family="Consolas, 'Cascadia Code', 'Courier New', monospace" font-size="17">
+<text x="32" y="50" fill="#C084FC">&gt;&gt;&gt; <tspan fill="#e6edf3">model.fit(</tspan><tspan fill="#fb9b67">skills</tspan><tspan fill="#e6edf3">, epochs=</tspan><tspan fill="#5FD891">6</tspan><tspan fill="#e6edf3">)</tspan></text>
+<text x="32" y="104" fill="#5a6270">epoch 1/5</text>
+<text x="130" y="104" fill="#e6edf3">Python</text>
+<rect x="350" y="90" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="90" width="0" height="16" rx="8" fill="#36BCF7"><animate attributeName="width" from="0" to="115" dur="1s" begin="0.60s" fill="freeze"/></rect>
+<text x="596" y="104" fill="#36BCF7">solid<tspan fill="#5a6270" font-size="13" dx="8">3 repos</tspan></text><text x="32" y="144" fill="#5a6270">epoch 2/5</text>
+<text x="130" y="144" fill="#e6edf3">Web (HTML/CSS/JS)</text>
+<rect x="350" y="130" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="130" width="0" height="16" rx="8" fill="#E34C26"><animate attributeName="width" from="0" to="77" dur="1s" begin="0.90s" fill="freeze"/></rect>
+<text x="596" y="144" fill="#E34C26">growing<tspan fill="#5a6270" font-size="13" dx="8">2 repos</tspan></text><text x="32" y="184" fill="#5a6270">epoch 3/5</text>
+<text x="130" y="184" fill="#e6edf3">Computer Vision</text>
+<rect x="350" y="170" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="170" width="0" height="16" rx="8" fill="#fb9b67"><animate attributeName="width" from="0" to="38" dur="1s" begin="1.20s" fill="freeze"/></rect>
+<text x="596" y="184" fill="#fb9b67">learning<tspan fill="#5a6270" font-size="13" dx="8">1 repo</tspan></text><text x="32" y="224" fill="#5a6270">epoch 4/5</text>
+<text x="130" y="224" fill="#e6edf3">LLMs + RAG</text>
+<rect x="350" y="210" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="210" width="0" height="16" rx="8" fill="#F4BF5C"><animate attributeName="width" from="0" to="38" dur="1s" begin="1.50s" fill="freeze"/></rect>
+<text x="596" y="224" fill="#F4BF5C">learning<tspan fill="#5a6270" font-size="13" dx="8">1 repo</tspan></text><text x="32" y="264" fill="#5a6270">epoch 5/5</text>
+<text x="130" y="264" fill="#e6edf3">FastAPI + PostgreSQL</text>
+<rect x="350" y="250" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="250" width="0" height="16" rx="8" fill="#5FD891"><animate attributeName="width" from="0" to="38" dur="1s" begin="1.80s" fill="freeze"/></rect>
+<text x="596" y="264" fill="#5FD891">learning<tspan fill="#5a6270" font-size="13" dx="8">1 repo</tspan></text>
+<text x="32" y="320" fill="#5FD891" font-size="14">✓ found in my own code · 6 repos scanned (public)</text>
+</g>
+<rect x="785" y="50" width="200" height="234" rx="14" fill="#0f1622" stroke="#30363d"/>
+<text x="805" y="78" fill="#a9b6c9" font-size="14" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">projects built ↑</text>
+<line x1="805" y1="244" x2="965" y2="244" stroke="#30363d"/><line x1="805" y1="90" x2="805" y2="244" stroke="#30363d"/>
+<path d="M805,244 L805.0,244.0 L805.0,218.3 L891.0,218.3 L891.0,192.7 L900.8,192.7 L900.8,167.0 L956.3,167.0 L956.3,141.3 L959.6,141.3 L959.6,115.7 L963.9,115.7 L963.9,90.0 L965,90" fill="none" stroke="#C084FC" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1200" stroke-dashoffset="1200"><animate attributeName="stroke-dashoffset" from="1200" to="0" dur="3s" begin="0.5s" fill="freeze"/></path>
+<text x="805" y="268" fill="#5a6270" font-size="12" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">Jul 2026</text>
+<text x="965" y="268" text-anchor="end" fill="#5a6270" font-size="12" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">now · 6</text>
+</g>
+<rect x="1" y="1" width="998" height="342" rx="21" fill="none" stroke="#30363d" stroke-width="2"/>
+</svg>
