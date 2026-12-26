@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 464" width="1000" height="464" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+<title>Skills found in zainmalik688&#x27;s code</title>
+<defs><clipPath id="frame"><rect width="1000" height="464" rx="22"/></clipPath></defs>
+<g clip-path="url(#frame)"><rect width="1000" height="464" fill="#0a0e15"/>
+<g font-family="Consolas, 'Cascadia Code', 'Courier New', monospace" font-size="17">
+<text x="32" y="50" fill="#C084FC">&gt;&gt;&gt; <tspan fill="#e6edf3">model.fit(</tspan><tspan fill="#fb9b67">skills</tspan><tspan fill="#e6edf3">, epochs=</tspan><tspan fill="#5FD891">9</tspan><tspan fill="#e6edf3">)</tspan></text>
+<text x="32" y="104" fill="#5a6270">epoch 1/8</text>
+<text x="130" y="104" fill="#e6edf3">Python</text>
+<rect x="350" y="90" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="90" width="0" height="16" rx="8" fill="#36BCF7"><animate attributeName="width" from="0" to="153" dur="1s" begin="0.60s" fill="freeze"/></rect>
+<text x="596" y="104" fill="#36BCF7">strong<tspan fill="#5a6270" font-size="13" dx="8">6 repos</tspan></text><text x="32" y="144" fill="#5a6270">epoch 2/8</text>
+<text x="130" y="144" fill="#e6edf3">Web (HTML/CSS/JS)</text>
+<rect x="350" y="130" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="130" width="0" height="16" rx="8" fill="#E34C26"><animate attributeName="width" from="0" to="102" dur="1s" begin="0.90s" fill="freeze"/></rect>
+<text x="596" y="144" fill="#E34C26">solid<tspan fill="#5a6270" font-size="13" dx="8">4 repos</tspan></text><text x="32" y="184" fill="#5a6270">epoch 3/8</text>
+<text x="130" y="184" fill="#e6edf3">Deep Learning</text>
+<rect x="350" y="170" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="170" width="0" height="16" rx="8" fill="#C084FC"><animate attributeName="width" from="0" to="77" dur="1s" begin="1.20s" fill="freeze"/></rect>
+<text x="596" y="184" fill="#C084FC">solid<tspan fill="#5a6270" font-size="13" dx="8">3 repos</tspan></text><text x="32" y="224" fill="#5a6270">epoch 4/8</text>
+<text x="130" y="224" fill="#e6edf3">Machine Learning</text>
+<rect x="350" y="210" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="210" width="0" height="16" rx="8" fill="#7C9CFF"><animate attributeName="width" from="0" to="51" dur="1s" begin="1.50s" fill="freeze"/></rect>
+<text x="596" y="224" fill="#7C9CFF">growing<tspan fill="#5a6270" font-size="13" dx="8">2 repos</tspan></text><text x="32" y="264" fill="#5a6270">epoch 5/8</text>
+<text x="130" y="264" fill="#e6edf3">FastAPI + PostgreSQL</text>
+<rect x="350" y="250" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="250" width="0" height="16" rx="8" fill="#5FD891"><animate attributeName="width" from="0" to="51" dur="1s" begin="1.80s" fill="freeze"/></rect>
+<text x="596" y="264" fill="#5FD891">growing<tspan fill="#5a6270" font-size="13" dx="8">2 repos</tspan></text><text x="32" y="304" fill="#5a6270">epoch 6/8</text>
+<text x="130" y="304" fill="#e6edf3">Computer Vision</text>
+<rect x="350" y="290" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="290" width="0" height="16" rx="8" fill="#fb9b67"><animate attributeName="width" from="0" to="51" dur="1s" begin="2.10s" fill="freeze"/></rect>
+<text x="596" y="304" fill="#fb9b67">growing<tspan fill="#5a6270" font-size="13" dx="8">2 repos</tspan></text><text x="32" y="344" fill="#5a6270">epoch 7/8</text>
+<text x="130" y="344" fill="#e6edf3">LLMs + RAG</text>
+<rect x="350" y="330" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="330" width="0" height="16" rx="8" fill="#F4BF5C"><animate attributeName="width" from="0" to="51" dur="1s" begin="2.40s" fill="freeze"/></rect>
+<text x="596" y="344" fill="#F4BF5C">growing<tspan fill="#5a6270" font-size="13" dx="8">2 repos</tspan></text><text x="32" y="384" fill="#5a6270">epoch 8/8</text>
+<text x="130" y="384" fill="#e6edf3">Docker</text>
+<rect x="350" y="370" width="230" height="16" rx="8" fill="#1b2230"/>
+<rect x="350" y="370" width="0" height="16" rx="8" fill="#2496ED"><animate attributeName="width" from="0" to="26" dur="1s" begin="2.70s" fill="freeze"/></rect>
+<text x="596" y="384" fill="#2496ED">learning<tspan fill="#5a6270" font-size="13" dx="8">1 repo</tspan></text>
+<text x="32" y="440" fill="#5FD891" font-size="14">✓ found in my own code · 9 repos scanned (public)</text>
+</g>
+<rect x="785" y="50" width="200" height="354" rx="14" fill="#0f1622" stroke="#30363d"/>
+<text x="805" y="78" fill="#a9b6c9" font-size="14" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">projects built ↑</text>
+<line x1="805" y1="364" x2="965" y2="364" stroke="#30363d"/><line x1="805" y1="90" x2="805" y2="364" stroke="#30363d"/>
+<path d="M805,364 L805.0,364.0 L805.0,333.6 L883.5,333.6 L883.5,303.1 L892.5,303.1 L892.5,272.7 L943.1,272.7 L943.1,242.2 L946.1,242.2 L946.1,211.8 L950.1,211.8 L950.1,181.3 L951.1,181.3 L951.1,150.9 L953.1,150.9 L953.1,120.4 L954.1,120.4 L954.1,90.0 L965,90" fill="none" stroke="#C084FC" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1200" stroke-dashoffset="1200"><animate attributeName="stroke-dashoffset" from="1200" to="0" dur="3s" begin="0.5s" fill="freeze"/></path>
+<text x="805" y="388" fill="#5a6270" font-size="12" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">Jul 2026</text>
+<text x="965" y="388" text-anchor="end" fill="#5a6270" font-size="12" font-family="Consolas, 'Cascadia Code', 'Courier New', monospace">now · 9</text>
+</g>
+<rect x="1" y="1" width="998" height="462" rx="21" fill="none" stroke="#30363d" stroke-width="2"/>
+</svg>
